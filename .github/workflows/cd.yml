@@ -1,0 +1,35 @@
+name: Entrega Continua
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pytest
+
+  entrega:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaskManager-${{ github.event.release.tag_name }}
+          path: |
+            app.py
+            requirements.txt
+            templates/
+            static/
+            render.yaml
+            Procfile
