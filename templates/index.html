@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskManager · TechSolutions</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>TaskManager</h1>
+      <p class="sub">TechSolutions · Gestión de tareas</p>
+    </div>
+    <span class="version">v{{ version }}</span>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card">
+      <h2 id="form-title">Nueva tarea</h2>
+      <form id="task-form" novalidate>
+        <input type="hidden" id="task-id">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" name="nombre" maxlength="120" placeholder="Ej. Elaborar documentación">
+        <small id="nombre-error" class="field-error" hidden>El nombre de la tarea es obligatorio.</small>
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion" rows="3" placeholder="Detalles de la actividad"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad" name="prioridad">
+              {% for p in prioridades %}<option value="{{ p }}" {% if p == 'Media' %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+              {% for e in estados %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="btn-guardar" class="primary">Guardar tarea</button>
+          <button type="button" id="btn-cancelar" class="ghost" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-head">
+        <h2>Tareas</h2>
+        <div class="filters">
+          <select id="filtro-estado" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            {% for e in estados %}<option>{{ e }}</option>{% endfor %}
+          </select>
+          <select id="filtro-prioridad" aria-label="Filtrar por prioridad">
+            <option value="">Todas las prioridades</option>
+            {% for p in prioridades %}<option>{{ p }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <ul id="task-list" class="task-list"></ul>
+      <p id="empty" class="empty" hidden>No hay tareas registradas.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>window.ESTADOS = {{ estados|list|tojson }};</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
