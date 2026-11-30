@@ -85,6 +85,8 @@ def create_app(test_config=None):
         if "prioridad" in data or not parcial:
             # Normaliza la prioridad: acepta "alta", "ALTA", " Alta ", etc.
             prioridad = str(data.get("prioridad") or "Media").strip().capitalize()
+            if prioridad not in PRIORIDADES:
+                return None, f"Prioridad inválida. Use: {', '.join(PRIORIDADES)}."
             limpio["prioridad"] = prioridad
         if "estado" in data or not parcial:
             estado = data.get("estado") or "Pendiente"
